@@ -45,7 +45,9 @@ def vad_impl(request: pytest.FixtureRequest) -> Iterator[inference_vad.VAD | sil
         "deactivation_threshold": 0.4,
     }
     if request.param == "inference":
-        with patch.object(inference_vad, "_NativeVAD", _Model):
+        with patch.object(
+            inference_vad, "_ensure_local_inference", return_value=(_Model, _WINDOW_SAMPLES)
+        ):
             yield inference_vad.VAD(**options)
     else:
         silero_vad = pytest.importorskip("livekit.plugins.silero.vad", exc_type=ModuleNotFoundError)

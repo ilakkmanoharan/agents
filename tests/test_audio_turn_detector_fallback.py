@@ -292,7 +292,10 @@ class TestLocalFailureRetry:
             def predict(self, pcm: Any) -> float:
                 raise RuntimeError("native boom")
 
-        with patch("livekit.agents.inference.eot.transports._EOT", _FailingEOT):
+        with patch(
+            "livekit.agents.inference.eot.transports._ensure_local_inference_eot",
+            return_value=_FailingEOT,
+        ):
             transport = _LocalTransport(opts=_make_opts(model="turn-detector-v1-mini"))
         stream = MagicMock()
         transport.attach(stream)
